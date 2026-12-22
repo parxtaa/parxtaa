@@ -1,126 +1,89 @@
-"""Draws the README figures. Text becomes outlines, so it looks the same everywhere.
+"""Draws the kolams in the README: one unbroken line around every dot.
 
-    npm i @fontsource/instrument-serif @fontsource/instrument-sans
-    pip install fonttools brotli
-    python assets/build.py path/to/node_modules/@fontsource
+The name seeds the pattern, so the same name always gives the same kolam.
+Run with: python assets/build.py
 """
-import sys
+import math
+import random
 from pathlib import Path
-from fontTools.misc.transform import Transform
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
 
-SRC, OUT = Path(sys.argv[1]), Path(__file__).parent
-load = lambda f: TTFont(SRC / f)
-FONTS = {
-    "serif": load("instrument-serif/files/instrument-serif-latin-400-normal.woff2"),
-    "sans": load("instrument-sans/files/instrument-sans-latin-400-normal.woff2"),
-    "bold": load("instrument-sans/files/instrument-sans-latin-600-normal.woff2"),
-}
-# Same colours as the portfolio
-THEMES = {
-    "light": dict(paper="#f7f4ee", sheet="#fdfbf7", ink="#1f1b16", soft="#5e554a", pen="#c2410c", onpen="#fdfbf7", dot="#d9d3c8", edge="#e0dace"),
-    "dark": dict(paper="#161513", sheet="#1f1d1a", ink="#efe9de", soft="#aaa398", pen="#ee6b2f", onpen="#161513", dot="#34312d", edge="#34312d"),
-}
+FLOOR, RICE = "#0d4a40", "#f4f7f2"
+SIDES = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
+BACK = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 
-def text(s, x, y, size, fill, font="sans", anchor="start"):
-    f = FONTS[font]
-    glyphs, cmap, k = f.getGlyphSet(), f.getBestCmap(), size / f["head"].unitsPerEm
-    names = [cmap[ord(c)] for c in s]
-    width = sum(glyphs[n].width for n in names) * k
-    x -= {"start": 0, "middle": width / 2, "end": width}[anchor]
-    pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
-    for n in names:
-        glyphs[n].draw(TransformPen(pen, Transform(k, 0, 0, -k, x, y)))
-        x += glyphs[n].width * k
-    return f'<path fill="{fill}" d="{pen.getCommands()}"/>'
+def side(cell, s):
+    """A shared name for the border between two neighbouring dots."""
+    dx, dy = SIDES[s]
+    return (2 * cell[0] + dx, 2 * cell[1] + dy)
 
 
-def svg(w, h, c, body, css=""):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-<defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="{c["dot"]}"/></pattern>
-<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9" fill="none" stroke="{c["ink"]}" stroke-width="1.5"/></marker></defs>
-<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.slip{{opacity:0}}}}</style>
-<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="14" fill="{c["paper"]}" stroke="{c["edge"]}"/>
-{body}
-</svg>'''
+def trace(cells, closed):
+    """Follow the line from one dot. Returns the (dot, from side, to side) arcs it draws."""
+    cell, a, b = start = (min(cells), "N", "E")
+    arcs = []
+    while True:
+        arcs.append((cell, a, b))
+        if side(cell, b) in closed:      # turn back around the same dot
+            a, b = b, BACK[a]
+        else:                            # cross over to the next dot
+            dx, dy = SIDES[b]
+            cell, a, b = (cell[0] + dx, cell[1] + dy), BACK[b], BACK[a]
+        if (cell, a, b) == start:
+            return arcs
 
 
-def box(x, y, w, h, c, hot=False):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{c["pen" if hot else "sheet"]}" stroke="{c["pen" if hot else "ink"]}" stroke-width="1.5"/>'
+def kolam(name, cells):
+    """Try symmetric patterns seeded by the name until a single line covers every dot."""
+    rng = random.Random(name)
+    sides = {side(c, s) for c in cells for s in SIDES}
+    inner = {side(c, s) for c in cells for s in SIDES if (c[0] + SIDES[s][0], c[1] + SIDES[s][1]) in cells}
+    groups = sorted({tuple(sorted({(x, y), (-x, y), (x, -y), (-x, -y)})) for x, y in inner})
+    for _ in range(200000):
+        density = rng.uniform(0.35, 0.55)
+        closed = sides - inner | {e for g in groups if rng.random() < density for e in g}
+        arcs = trace(cells, closed)
+        if len(arcs) == 4 * len(cells):  # four arcs around each dot means nothing was missed
+            return arcs, closed
+    raise SystemExit(f"no single-line kolam found for {name}")
 
 
-def arrow(d, c):
-    return f'<path d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="1.5" marker-end="url(#a)"/>'
+def draw(name, cells, w, h, pitch, seconds=0, gutter=0):
+    arcs, closed = kolam(name, cells)
+
+    def end(cell, s, other):
+        """Where an arc meets a side, and which way the line is heading towards the other side."""
+        (dx, dy), (ox, oy) = SIDES[s], SIDES[other]
+        shut = side(cell, s) in closed
+        r = 0.4 if shut else 0.5
+        tx, ty = (ox, oy) if shut else ((ox - dx) / math.sqrt(2), (oy - dy) / math.sqrt(2))
+        return cell[0] + dx * r, cell[1] + dy * r, tx, ty
+
+    at = lambda x, y: f"{w/2 + x*pitch:.1f} {h/2 + y*pitch:.1f}"
+    d = ""
+    for cell, a, b in arcs:
+        x0, y0, ux, uy = end(cell, a, b)
+        x1, y1, vx, vy = end(cell, b, a)
+        k = 0.39 * math.dist((x0, y0), (x1, y1))
+        d += "" if d else f"M{at(x0, y0)}"
+        d += f"C{at(x0+ux*k, y0+uy*k)} {at(x1+vx*k, y1+vy*k)} {at(x1, y1)}"
+    dots = "".join(f'<circle cx="{w/2+x*pitch:g}" cy="{h/2+y*pitch:g}" r="{pitch*.075:g}"/>' for x, y in sorted(cells))
+    out = Path(__file__).parent / f"kolam-{name.split()[0].lower()}.svg"
+    style = "" if not seconds else f"""<style>.line{{stroke-dasharray:1;animation:draw {seconds}s cubic-bezier(.4,0,.3,1)}}@keyframes draw{{from{{stroke-dashoffset:1}}to{{stroke-dashoffset:0}}}}@media (prefers-reduced-motion:reduce){{.line{{animation:none}}}}</style>
+"""
+    out.write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w+gutter}" height="{h+gutter}" viewBox="0 0 {w+gutter} {h+gutter}">
+{style}<rect width="{w}" height="{h}" fill="{FLOOR}"/>
+<g fill="{RICE}">{dots}</g>
+<path class="line" pathLength="1" d="{d}Z" fill="none" stroke="{RICE}" stroke-width="{pitch*.085:g}" stroke-linejoin="round"/>
+</svg>
+''')
+    print(out.name, len(cells), "dots")
 
 
-STEPS = [("QA ticket", "sent by webhook"), ("Agent", "reads the issue"), ("Fix", "changes the code"), ("Tests", "check the fix"), ("Pull request", "ready to review")]
+def diamond(reach, rows):
+    return {(x, y) for y in range(-rows, rows + 1) for x in range(-reach, reach + 1) if abs(x) + abs(y) <= reach}
 
 
-def slip(c, move):
-    """The ticket: slides behind the boxes, so it shows only on the arrows."""
-    css = f".slip{{animation:go 9s linear infinite}}@keyframes go{{to{{transform:{move}}}}}"
-    return css, lambda x, y: f'<rect class="slip" x="{x-6}" y="{y-6}" width="12" height="12" rx="2" fill="{c["pen"]}"/>'
-
-
-def hero_wide(c):
-    b = [text("Parthasarathy Venkidusamy M", 34, 88, 64, c["ink"], "serif"),
-         text("Software engineer in Chennai. I build AI agents and the tools around them.", 36, 126, 19, c["soft"]),
-         f'<rect x="1" y="164" width="838" height="1" fill="{c["edge"]}"/><rect x="1" y="165" width="838" height="168" fill="url(#g)"/>']
-    w, gap, y = 134, 26, 226
-    xs = [33 + i * (w + gap) for i in range(5)]
-    css, ticket = slip(c, "translateX(640px)")
-    b += [arrow(f"M{x+w} {y+32}H{x+w+gap-2}", c) for x in xs[:-1]] + [ticket(xs[0] + 67, y + 32)]
-    for i, (x, (t, s)) in enumerate(zip(xs, STEPS)):
-        hot = i == 4
-        b += [box(x, y, w, 64, c, hot), text(t, x + 13, y + 28, 17, c["onpen" if hot else "ink"], "bold"), text(s, x + 13, y + 48, 13, c["onpen" if hot else "soft"])]
-    b += [text("30–40 a day", xs[0], y - 16, 24, c["pen"], "serif"), text("about 80% merged the same day", xs[4] + w, y - 16, 24, c["pen"], "serif", "end")]
-    b += [f'<rect x="1" y="333" width="838" height="1" fill="{c["edge"]}"/>',
-          text("Fig. 1. The bug-fix pipeline I built for Boldcreate at Syncfusion", 34, 361, 14, c["soft"])]
-    return svg(840, 384, c, "\n".join(b), css)
-
-
-def hero_narrow(c):
-    b = [text("Parthasarathy", 24, 68, 56, c["ink"], "serif"), text("Venkidusamy M", 24, 122, 56, c["ink"], "serif"),
-         text("Software engineer in Chennai.", 25, 160, 19, c["soft"]), text("I build AI agents and the tools around them.", 25, 186, 17.5, c["soft"]),
-         f'<rect x="1" y="214" width="398" height="1" fill="{c["edge"]}"/><rect x="1" y="215" width="398" height="482" fill="url(#g)"/>',
-         text("30–40 a day", 24, 252, 28, c["pen"], "serif")]
-    ys = [268 + i * 78 for i in range(5)]
-    css, ticket = slip(c, "translateY(312px)")
-    b += [arrow(f"M200 {y+54}V{y+76}", c) for y in ys[:-1]] + [ticket(200, ys[0] + 27)]
-    for i, (y, (t, s)) in enumerate(zip(ys, STEPS)):
-        hot = i == 4
-        b += [box(24, y, 352, 54, c, hot), text(t, 40, y + 34, 20, c["onpen" if hot else "ink"], "bold"), text(s, 360, y + 33, 17, c["onpen" if hot else "soft"], anchor="end")]
-    b += [text("about 80% merged the same day", 376, 670, 28, c["pen"], "serif", "end"), f'<rect x="1" y="697" width="398" height="1" fill="{c["edge"]}"/>',
-          text("Fig. 1. The bug-fix pipeline I built for", 24, 726, 16.5, c["soft"]), text("Boldcreate at Syncfusion", 24, 748, 16.5, c["soft"])]
-    return svg(400, 770, c, "\n".join(b), css)
-
-
-def sidekick(c):
-    b = ['<rect x="1" y="1" width="398" height="218" rx="13" fill="url(#g)"/>',
-         arrow("M130 66H156", c), arrow("M244 66H270", c), arrow("M321 92V150H81V96", c)]
-    for x, w, t, hot in [(30, 100, "Model", 0), (158, 86, "Ask me", 1), (272, 98, "Run tool", 0)]:
-        b += [box(x, 40, w, 52, c, hot), text(t, x + w / 2, 72, 19, c["onpen" if hot else "ink"], "bold", "middle")]
-    b += [f'<rect x="130" y="138" width="142" height="24" fill="{c["paper"]}"/>', text("until it’s done", 201, 157, 23, c["soft"], "serif", "middle"),
-          text("Fig. 2. The agent loop", 24, 200, 16, c["soft"])]
-    return svg(400, 220, c, "\n".join(b))
-
-
-def streak(c):
-    """Two weeks of days: one miss, then a run that reaches today."""
-    pts = [(50 + col * 50, 54 + row * 62) for row in range(2) for col in range(7)]
-    b = ['<rect x="1" y="1" width="398" height="218" rx="13" fill="url(#g)"/>']
-    for a, z in [(0, 3), (5, 6), (7, 12)]:
-        b.append(f'<path d="M{pts[a][0]} {pts[a][1]}H{pts[z][0]}" stroke="{c["pen"]}" stroke-width="6"/>')
-    for i, (x, y) in enumerate(pts):
-        done = i not in (4, 13)
-        b.append(f'<circle cx="{x}" cy="{y}" r="15" fill="{c["pen" if done else "sheet"]}" stroke="{c["pen" if i != 4 else "soft"]}" stroke-width="1.5"{"" if done or i == 13 else " stroke-dasharray=\'3 3\'"}/>')
-    b += [text("today", 350, 157, 23, c["pen"], "serif", "middle"), text("Fig. 3. Don’t break the chain", 24, 200, 16, c["soft"])]
-    return svg(400, 220, c, "\n".join(b))
-
-
-for theme, c in THEMES.items():
-    for draw in (hero_wide, hero_narrow, sidekick, streak):
-        (OUT / f"{draw.__name__.replace('_', '-')}-{theme}.svg").write_text(draw(c))
+draw("Parthasarathy Venkidusamy M", diamond(9, 3), 840, 330, 40, seconds=9)
+draw("sidekick", diamond(3, 3), 240, 240, 31, gutter=30)
+draw("streak", diamond(3, 3), 240, 240, 31, gutter=30)
