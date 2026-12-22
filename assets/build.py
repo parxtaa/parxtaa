@@ -1,4 +1,6 @@
-"""Draws the film noir stills in the README. Lettering becomes outlines, so it looks the same everywhere.
+"""Draws the Gotham-style night scenes in the README, in a light and a dark version.
+
+Backgrounds are transparent and the edges fade out, so the drawings sit in the page.
 
     npm i @fontsource/league-gothic @fontsource/barlow-condensed
     pip install fonttools brotli
@@ -13,13 +15,17 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-BLACK, RED = "#0a0a0b", "#d7263d"
 SRC = Path(sys.argv[1])
 SIGN = TTFont(SRC / "league-gothic/files/league-gothic-latin-400-normal.woff2")
-SUBS = TTFont(SRC / "barlow-condensed/files/barlow-condensed-latin-500-normal.woff2")
+BODY = TTFont(SRC / "barlow-condensed/files/barlow-condensed-latin-500-normal.woff2")
+SIGNAL, INK = "#ffcf33", "#07090d"
+THEMES = {
+    "dark": dict(text="#f0f3f6", soft="#a9b1bb", far="#18202b", mid="#232d3a", near="#030406", rim="#3a4757", haze="#ffcf33", hazeop=.16, beam=.42, off="#39434f"),
+    "light": dict(text="#0f1319", soft="#4d5661", far="#dfe3e8", mid="#aab2bd", near="#11151b", rim="#11151b", haze="#ffcf33", hazeop=.38, beam=.6, off="#aab2bd"),
+}
 
 
-def text(s, x, y, size, fill, font, middle=False, track=0):
+def text(s, x, y, size, fill, font=BODY, middle=False, track=0.2):
     glyphs, cmap, k = font.getGlyphSet(), font.getBestCmap(), size / font["head"].unitsPerEm
     names = [cmap[ord(c)] for c in s]
     if middle:
@@ -31,74 +37,97 @@ def text(s, x, y, size, fill, font, middle=False, track=0):
     return f'<path fill="{fill}" d="{pen.getCommands()}"/>'
 
 
-def subtitle(s, y):
-    return text(s, 420, y, 31, "#f2f2ef", SUBS, middle=True, track=0.3)
+def roof(kind, x, y, w):
+    """Gothic rooftops, drawn left to right along the top of a building."""
+    m = x + w / 2
+    return {
+        "flat": f"V{y}H{x+w}",
+        "steps": f"V{y}H{x+w*.18:.0f}V{y-14}H{x+w*.34:.0f}V{y-30}H{x+w*.66:.0f}V{y-14}H{x+w*.82:.0f}V{y}H{x+w}",
+        "spire": f"V{y}H{m-w*.26:.0f}V{y-20}H{m-w*.14:.0f}L{m:.0f} {y-78}L{m+w*.14:.0f} {y-20}H{m+w*.26:.0f}V{y}H{x+w}",
+        "gable": f"V{y}L{x+3} {y-24}L{x+8} {y}L{m:.0f} {y-w*.55:.0f}L{x+w-8} {y}L{x+w-3} {y-24}L{x+w} {y}",
+        "tank": f"V{y}H{m-13:.0f}V{y-12}H{m-16:.0f}V{y-34}L{m:.0f} {y-46}L{m+16:.0f} {y-34}V{y-12}H{m+13:.0f}V{y}H{x+w}",
+        "crown": f"V{y-12}H{x+w*.12:.0f}V{y}H{x+w*.3:.0f}V{y-12}H{x+w*.42:.0f}V{y}H{x+w*.58:.0f}V{y-12}H{x+w*.7:.0f}V{y}H{x+w*.88:.0f}V{y-12}H{x+w}V{y}",
+    }[kind]
 
 
-def save(name, h, body):
-    (Path(__file__).parent / f"{name}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="{h}" viewBox="0 0 840 {h}">\n'
-        f'<rect width="840" height="{h}" fill="{BLACK}"/>\n{body}\n</svg>\n')
+def skyline(seed, base, low, high, fill, widths, lights=0.0):
+    rng, x, d, lit, last = random.Random(seed), -20, "", "", ""
+    while x < 860:
+        w, top = rng.randint(*widths), base - rng.randint(low, high)
+        kind = last = rng.choice([k for k in ("flat", "steps", "spire", "gable", "tank", "crown") if k != last])
+        d += f"M{x} {base}{roof(kind, x, top, w)}V{base}Z"
+        for wy in range(top + 14, base - 24, 15):
+            for wx in range(x + 9, x + w - 9, 11):
+                if rng.random() < lights:
+                    lit += f"M{wx} {wy}h4v7h-4z"
+        x += w + rng.choice([0, 0, 4])
+    return f'<path d="{d}" fill="{fill}"/>' + (f'<path d="{lit}" fill="{SIGNAL}"/>' if lit else "")
 
 
-# Someone in a hat, standing on (0, 0), 170 tall
-FIGURE = ("M-30-139Q-31-145-20-147L-17-163Q-15-171-7-169Q0-166 7-169Q15-171 17-163L20-147Q31-145 30-139Q0-131-30-139Z"
-          "M-13-140L13-140Q14-124 7-117L8-111Q26-106 31-97L37-52Q38-44 32-43L27-45L31-16L16-14L15 0L2 0L1-14L-1-14L-2 0L-15 0L-16-14L-31-16L-27-45L-32-43Q-38-44-37-52L-31-97Q-26-106-8-111L-7-117Q-14-124-13-140Z")
+def cape(x, y, s, fill, flip=1, edge=""):
+    """Someone in a long cape on a rooftop, feet at (x, y), 100 tall, cape blowing one way."""
+    body = ("M0-100C6-100 9-95 8-89C8-85 6-82 4-80C13-78 19-74 21-67C25-50 32-34 50-23C62-16 75-15 88-19C79-8 68-3 57-4"
+            "C60 0 64 2 69 3C52 7 37 4 27-5L25 0H12L9-9L5 0H-17C-20-18-23-46-20-67C-18-74-12-78-4-80C-6-82-8-85-8-89C-9-95-6-100 0-100Z")
+    return f'<path transform="translate({x} {y}) scale({s*flip} {s})" d="{body}" fill="{fill}" {edge}/>'
 
-# 1. The office door
-slats = "".join(f'<path d="M80 {y}L700 {y-46}V{y-32}L80 {y+14}Z"/>' for y in range(40, 420, 30))
-save("door", 420, f'''<defs>
-<radialGradient id="glow" cx=".78" cy=".42" r=".85"><stop stop-color="#f4f4f1"/><stop offset=".5" stop-color="#c4c4c1"/><stop offset="1" stop-color="#77777a"/></radialGradient>
-<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#242427"/><stop offset="1" stop-color="#141416"/></linearGradient>
-<radialGradient id="knob" cx=".35" cy=".3" r=".8"><stop stop-color="#e8e8e4"/><stop offset=".4" stop-color="#77777a"/><stop offset="1" stop-color="#1b1b1d"/></radialGradient>
-<filter id="far" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
-<clipPath id="glass"><rect x="80" y="36" width="610" height="300"/></clipPath></defs>
-<rect x="36" width="768" height="420" fill="url(#wood)"/>
-<path d="M36 0V420M804 0V420" stroke="#000" stroke-width="5"/>
-<rect x="72" y="28" width="626" height="316" fill="#050506"/>
-<g clip-path="url(#glass)"><rect x="80" y="36" width="610" height="300" fill="url(#glow)"/>
-<g filter="url(#soft)" opacity=".16">{slats}</g>
-<g transform="translate(600 545) scale(2.7)" opacity=".9"><path d="{FIGURE}" fill="#111113" filter="url(#far)"/></g></g>
-<path d="M72 344H698V28" fill="none" stroke="#4a4a4e" stroke-width="1.5"/>
-<rect x="80" y="374" width="610" height="60" fill="none" stroke="#000" stroke-width="3"/><path d="M80 376H690" stroke="#38383c"/>
-<rect x="735" y="196" width="28" height="92" rx="3" fill="#2f2f33" stroke="#000"/><circle cx="749" cy="226" r="19" fill="url(#knob)"/><path d="M749 260a4 4 0 0 1 2 7l2 10h-8l2-10a4 4 0 0 1 2-7" fill="#000"/>
-{text("Parthasarathy", 112, 132, 87, "#0c0c0d", SIGN, track=1)}
-{text("Venkidusamy M", 112, 218, 87, "#0c0c0d", SIGN, track=1)}
-<path d="M114 244H270" stroke="{RED}" stroke-width="4"/>
-{text("Software engineer", 113, 281, 31, "#0c0c0d", SUBS, track=.4)}
-{text("AI agents and developer tools", 113, 314, 31, "#0c0c0d", SUBS, track=.4)}''')
 
-# 2. sidekick: the partner under the streetlamp is a terminal cursor
-rng = random.Random(7)
-rain = "".join(f"M{x} {y}l-4 {rng.randint(14, 26)}" for x, y in ((rng.randint(0, 840), rng.randint(-10, 235)) for _ in range(90)))
-save("sidekick", 340, f'''<defs>
-<linearGradient id="cone" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#d8d8d4" stop-opacity=".5"/></linearGradient>
-<radialGradient id="pool"><stop stop-color="#d9d9d5"/><stop offset=".65" stop-color="#8b8b8a"/><stop offset="1" stop-color="{BLACK}" stop-opacity="0"/></radialGradient>
-<filter id="fog" x="-20%" width="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
-<style>.cursor{{animation:b 1.2s steps(1) infinite}}@keyframes b{{50%{{opacity:.25}}}}@media (prefers-reduced-motion:reduce){{.cursor{{animation:none}}}}</style>
-<path d="M0 0H190V238H0ZM650 0H840V238H650Z" fill="#131315"/><path d="M190 0V238M650 0V238" stroke="#29292c" stroke-width="2"/>
-<path d="M40 60h34v52H40zM112 60h34v52h-34zM694 60h34v52h-34zM766 60h34v52h-34zM40 150h34v52H40zM766 150h34v52h-34z" fill="#1d1d20"/>
-<path d="M394 26H446L640 246H200Z" fill="url(#cone)" filter="url(#fog)"/>
-<ellipse cx="420" cy="244" rx="290" ry="34" fill="url(#pool)"/>
-<path d="{rain}" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
-<path d="M420 0V12M386 28Q390 10 420 10T454 28Z" fill="#000" stroke="#4a4a4e" stroke-width="2"/>
-<path d="M320 240H354L292 286H224ZM482 242H532L604 286H540Z" fill="#000" opacity=".72"/>
-<g transform="translate(336 242) scale(1.06)"><path d="{FIGURE}" fill="#060607"/></g>
-<path d="M424 160L460 192L424 224" fill="none" stroke="{RED}" stroke-width="15"/><rect class="cursor" x="482" y="142" width="50" height="100" fill="{RED}"/>
-{subtitle("“I can fix it. Say yes and I’ll run the command.”", 318)}''')
+def signal(cx, cy, r, mark=True):
+    k = r / 60
+    glyph = f'<g transform="translate({cx} {cy}) scale({k})"><path d="M-36-24L-8 0L-36 24" fill="none" stroke="{INK}" stroke-width="13"/><path d="M2 13H38V26H2Z" fill="{INK}"/></g>' if mark else ""
+    return f'<ellipse cx="{cx}" cy="{cy}" rx="{r*1.18:.0f}" ry="{r}" fill="{SIGNAL}"/>{glyph}'
 
-# 3. streak: a lit window for every day you showed up
-lit = {0, 1, 3, 7, 8, 9, 10, 12, *range(14, 27)}
-windows = "".join(
-    f'<rect x="{238 + i%7*54}" y="{54 + i//7*50}" width="34" height="34" fill="{RED if i == 27 else "#ecece7" if i in lit else "#1c1c1f"}"/>'
-    + (f'<path d="M{238 + i%7*54} {71 + i//7*50}h34m-17-17v34" stroke="#0a0a0b" stroke-width="2"/>')
-    for i in range(28))
-save("streak", 340, f'''<defs><radialGradient id="sky" cx=".5" cy=".75" r=".7"><stop stop-color="#4b4b4f"/><stop offset="1" stop-color="{BLACK}"/></radialGradient>
-<filter id="spill" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-<rect width="840" height="270" fill="url(#sky)"/>
-<path d="M0 270V120H70V96H128V270ZM128 270V160H206V270ZM636 270V138H700V110H768V270ZM768 270V72H840V270Z" fill="#101012"/>
-<path d="M206 270V32H262V14H318V32H634V270Z" fill="#070708"/><path d="M540 32V6M528 12h24" stroke="#070708" stroke-width="3"/>
-<g filter="url(#spill)" opacity=".35">{windows}</g>{windows}
-<rect y="262" width="840" height="78" fill="{BLACK}"/>
-{subtitle("“One light for every day you showed up. Tonight’s is red.”", 312)}''')
+
+def balloon(x, y, w, s, tail, fill="#fff", ink=INK):
+    """A comic speech balloon; tail is the point it speaks from."""
+    tx, ty = tail
+    base = min(max(tx, x + 30), x + w - 30)
+    return (f'<path d="M{base-11} {y+44}L{tx} {ty}L{base+11} {y+44}Z" fill="{fill}" stroke="{ink}" stroke-width="2.5" stroke-linejoin="round"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="50" rx="6" fill="{fill}" stroke="{ink}" stroke-width="2.5"/>'
+            f'<path d="M{base-9} {y+46}H{base+9}V{y+49.5}H{base-9}Z" fill="{fill}"/>{text(s, x + w/2, y + 35, 29, ink, middle=True)}')
+
+
+def save(name, theme, h, c, sky, city):
+    """sky is drawn as is; city fades out at the bottom and both sides."""
+    (Path(__file__).parent / f"gotham-{name}-{theme}.svg").write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="{h}" viewBox="0 0 840 {h}">
+<defs><linearGradient id="v" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="s"><stop stop-color="#000"/><stop offset=".04" stop-color="#000" stop-opacity="0"/><stop offset=".96" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="840" height="{h}"><rect width="840" height="{h}" fill="url(#v)"/><rect width="840" height="{h}" fill="url(#s)"/></mask>
+<radialGradient id="haze"><stop stop-color="{c["haze"]}" stop-opacity="{c["hazeop"]}"/><stop offset="1" stop-color="{c["haze"]}" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="{SIGNAL}" stop-opacity="{c["beam"]}"/><stop offset="1" stop-color="{SIGNAL}" stop-opacity=".1"/></linearGradient></defs>
+{sky}
+<g mask="url(#fade)">{city}</g>
+</svg>
+''')
+
+
+for theme, c in THEMES.items():
+    near = lambda seed, base, low, high: skyline(seed, base, low, high, c["near"], (54, 96), .13)
+    edge = f'stroke="{c["rim"]}" stroke-width="1.2"' if theme == "dark" else ""
+
+    # The city, with a signal in the sky: a terminal prompt
+    save("city", theme, 460, c,
+         f'<ellipse cx="662" cy="118" rx="178" ry="118" fill="url(#haze)"/>'
+         + text("Parthasarathy", 6, 92, 100, c["text"], SIGN, track=1) + text("Venkidusamy M", 6, 188, 100, c["text"], SIGN, track=1)
+         + text("Software engineer. AI agents and developer tools.", 8, 232, 30, c["soft"]),
+         skyline(3, 460, 70, 128, c["far"], (46, 84))
+         + skyline(12, 460, 44, 92, c["mid"], (50, 90))
+         + f'<path d="M508 368L577 134L748 122L536 368Z" fill="url(#beam)"/>' + signal(662, 118, 74)
+         + near(5, 460, 34, 80) + f'<path d="M480 460V384H566V460ZM506 384L512 366H532L538 384Z" fill="{c["near"]}" {edge}/>'
+         + f'<path d="M190 460V356H182V346H296V356H288V460Z" fill="{c["near"]}" {edge}/>' + cape(236, 347, .98, c["near"], 1, edge))
+
+    # sidekick: it offers, you decide
+    save("sidekick", theme, 330, c,
+         f'<ellipse cx="420" cy="170" rx="330" ry="150" fill="url(#haze)"/>',
+         skyline(21, 330, 90, 160, c["far"], (46, 84)) + skyline(8, 330, 50, 100, c["mid"], (50, 90))
+         + f'<path d="M196 330V262H188V250H652V262H644V330Z" fill="{c["near"]}" {edge}/>'
+         + cape(548, 251, 1.32, c["near"], 1, edge) + cape(296, 251, .92, SIGNAL, -1, f'stroke="{INK}" stroke-width="2.5"')
+         + balloon(120, 60, 350, "Found the bug. Run the fix?", (296, 146)) + balloon(500, 24, 112, "Do it.", (550, 106)))
+
+    # streak: one signal a night, tonight's still to light
+    nights, xs = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "tonight"], [78 + i * 114 for i in range(7)]
+    lamps = "".join(f'<path d="M{x-5} 262L{x-37} 74H{x+37}L{x+5} 262Z" fill="url(#beam)"/>' + signal(x, 74, 32) for x in xs[:6])
+    save("streak", theme, 330, c,
+         f'<ellipse cx="{xs[6]}" cy="74" rx="37" ry="31" fill="none" stroke="{c["soft"]}" stroke-width="2.5" stroke-dasharray="7 6"/>',
+         skyline(17, 330, 80, 130, c["far"], (46, 84)) + skyline(30, 330, 50, 80, c["mid"], (50, 90)) + near(9, 330, 30, 56) + lamps
+         + "".join(f'<path d="M{x-24} 330V268H{x+24}V330ZM{x-9} 268L{x-6} 256H{x+6}L{x+9} 268Z" fill="{c["near"]}" {edge}/>' for x in xs)
+         + "".join(text(n, x, 140, 27, c["text"], middle=True) for n, x in zip(nights, xs)))
