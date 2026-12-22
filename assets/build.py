@@ -105,10 +105,10 @@ for theme, c in THEMES.items():
     edge = f'stroke="{c["rim"]}" stroke-width="1.2"' if theme == "dark" else ""
 
     # The city, with a signal in the sky: a terminal prompt
-    save("city", theme, 460, c,
+    save("skyline", theme, 460, c,
          f'<ellipse cx="662" cy="118" rx="178" ry="118" fill="url(#haze)"/>'
-         + text("Parthasarathy", 6, 92, 100, c["text"], SIGN, track=1) + text("Venkidusamy M", 6, 188, 100, c["text"], SIGN, track=1)
-         + text("Software engineer. AI agents and developer tools.", 8, 232, 30, c["soft"]),
+         + text("Parthasarathy", 5, 146, 132, c["text"], SIGN, track=1)
+         + text("Software engineer. AI agents and developer tools.", 8, 218, 30, c["soft"]),
          skyline(3, 460, 70, 128, c["far"], (46, 84))
          + skyline(12, 460, 44, 92, c["mid"], (50, 90))
          + f'<path d="M508 368L577 134L748 122L536 368Z" fill="url(#beam)"/>' + signal(662, 118, 74)

@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/gotham-city-dark.svg">
-  <img width="100%" src="assets/gotham-city-light.svg" alt="Parthasarathy Venkidusamy M. Software engineer. AI agents and developer tools. A gothic city at night, a caped figure on a rooftop, and a searchlight putting a terminal prompt in the sky.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gotham-skyline-dark.svg">
+  <img width="100%" src="assets/gotham-skyline-light.svg" alt="Parthasarathy. Software engineer. AI agents and developer tools. A gothic city at night, a caped figure on a rooftop, and a searchlight putting a terminal prompt in the sky.">
 </picture>
 
 [Portfolio](https://parxtaa.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/parthasarathyyy-m/) · [Email](mailto:parthasarathyvenkidusamym@gmail.com)
