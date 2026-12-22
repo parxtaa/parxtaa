@@ -1,4 +1,7 @@
-<img width="100%" src="assets/kolam-parthasarathy.svg" alt="A white kolam on a green floor: one unbroken line looping around a field of dots, wide in the middle and pointed at both ends.">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/day-narrow.svg">
+  <img width="100%" src="assets/day-wide.svg" alt="My agent's day fixing bugs. 35 dots, one for each QA ticket, joined by a single line. 28 are yellow: fixes merged the same day. 7 are hollow: they take longer.">
+</picture>
 
 # Parthasarathy Venkidusamy M
 
@@ -6,25 +9,21 @@ Software engineer in Chennai. I build AI agents and the tools around them.
 
 [Portfolio](https://parxtaa.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/parthasarathyyy-m/) · [Email](mailto:parthasarathyvenkidusamym@gmail.com)
 
-<sub>The drawing is a kolam, made at doorsteps here in the morning. This one is a single unbroken line around 109 dots, drawn by [a script](assets/build.py) from the letters of my name. Each project below gets its own.</sub>
+<sub>The drawing shows a typical day for the bug-fix pipeline I built at Syncfusion: 30–40 tickets, about 80% merged the same day. It is drawn like a kolam, the dot-and-line art made at doorsteps in Chennai.</sub>
 
 ## On the desk now
 
-<img align="left" width="148" src="assets/kolam-sidekick.svg" alt="The kolam drawn from the name sidekick">
+<img width="440" src="assets/sidekick.svg" alt="One line through five steps: reads, asks you, edits, asks you, runs tests. The two asks are highlighted.">
 
 **sidekick**, designed, repo coming<br>
 A terminal coding agent you keep a hand on. It will ask before risky actions, show tokens and cost live, and stop at the budget you set. Planned for any OpenAI-compatible model, free ones first.<br>
 <sub>TypeScript, Node.js, MCP</sub>
 
-<br clear="left">
-
-<img align="left" width="148" src="assets/kolam-streak.svg" alt="The kolam drawn from the name streak">
+<img width="440" src="assets/streak.svg" alt="Six days, Monday to Saturday, joined in one chain. Today is still open.">
 
 **[streak](https://github.com/parxtaa/streak)**, just started<br>
 A habit tracker built around one idea: don't break the chain. Android first.<br>
 <sub>TypeScript, Expo, React Native</sub>
-
-<br clear="left">
 
 ## Already out there
 
