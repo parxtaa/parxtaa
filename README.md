@@ -1,56 +1,34 @@
-<picture>
-  <source media="(max-width: 600px)" srcset="assets/day-narrow.svg">
-  <img width="100%" src="assets/day-wide.svg" alt="My agent's day fixing bugs. 35 dots, one for each QA ticket, joined by a single line. 28 are yellow: fixes merged the same day. 7 are hollow: they take longer.">
-</picture>
-
-# Parthasarathy Venkidusamy M
-
-Software engineer in Chennai. I build AI agents and the tools around them.
+<img width="100%" src="assets/door.svg" alt="A film noir office door. The frosted glass reads: Parthasarathy Venkidusamy M, Software engineer, AI agents and developer tools. Someone in a hat stands behind it.">
 
 [Portfolio](https://parxtaa.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/parthasarathyyy-m/) · [Email](mailto:parthasarathyvenkidusamym@gmail.com)
 
-<sub>The drawing shows a typical day for the bug-fix pipeline I built at Syncfusion: 30–40 tickets, about 80% merged the same day. It is drawn like a kolam, the dot-and-line art made at doorsteps in Chennai.</sub>
+I'm a software engineer in Chennai. This is where I keep my own projects.
 
-## On the desk now
+## Open cases
 
-<img width="440" src="assets/sidekick.svg" alt="One line through five steps: reads, asks you, edits, asks you, runs tests. The two asks are highlighted.">
+<img width="100%" src="assets/sidekick.svg" alt="A man in a hat under a streetlamp in the rain. His partner is a red terminal prompt with a blinking cursor. Subtitle: I can fix it. Say yes and I'll run the command.">
 
-**sidekick**, designed, repo coming<br>
-A terminal coding agent you keep a hand on. It will ask before risky actions, show tokens and cost live, and stop at the budget you set. Planned for any OpenAI-compatible model, free ones first.<br>
-<sub>TypeScript, Node.js, MCP</sub>
+### sidekick
 
-<img width="440" src="assets/streak.svg" alt="Six days, Monday to Saturday, joined in one chain. Today is still open.">
+A terminal coding agent you keep a hand on. It will ask before risky actions, show tokens and cost live, and stop at the budget you set. Planned for any OpenAI-compatible model, free ones first.
 
-**[streak](https://github.com/parxtaa/streak)**, just started<br>
-A habit tracker built around one idea: don't break the chain. Android first.<br>
-<sub>TypeScript, Expo, React Native</sub>
+**Status:** designed, repo coming<br>
+**Built with:** TypeScript, Node.js, MCP
 
-## Already out there
+<img width="100%" src="assets/streak.svg" alt="An apartment block at night, with windows laid out like a calendar. The lit windows run unbroken up to the last one, which is red. Subtitle: One light for every day you showed up. Tonight's is red.">
+
+### [streak](https://github.com/parxtaa/streak)
+
+A habit tracker built around one idea: don't break the chain. Android first.
+
+**Status:** just started<br>
+**Built with:** TypeScript, Expo, React Native
+
+## Closed cases
 
 **[OpenRouter in Continue](https://github.com/continuedev/continue/pull/8738)**, released in v1.42.0<br>
 I added OpenRouter as a model provider to the open-source AI coding assistant, with models discovered live instead of from a hand-kept list, and a fuzzy-search picker to find them.
 
-## Day job
+## Tools I carry
 
-Software Engineer at **Syncfusion** since December 2024.
-
-**Boldcreate**, an AI developer platform with a desktop app, a CLI and a cloud agent
-- Built the pipeline that turns QA tickets into pull requests: an agent reads the issue, writes the fix and runs the tests. It handles 30–40 tickets a day, and about 80% of its pull requests are merged the same day
-- Cut LLM costs by 30% by changing how the agent harness uses models
-- Built the integrated terminal, which runs commands locally or through the cloud agent and streams the output live
-- Built configurable custom agents and @-mention file references
-
-**Code Studio**, a VS Code-based IDE
-- Core developer
-- Built 4 MCP servers that connect agents to developer tools
-- Led internal sessions on Spec-Driven Development
-
-## Toolbox
-
-- **Languages**: TypeScript, JavaScript, C, C++
-- **Agents**: Orchestration, tool calling, MCP, Pi Agent SDK, LLM cost optimization
-- **Apps**: React, Tauri, Node.js, webhooks
-- **Developer tools**: VS Code extensions, CLIs, MCP servers
-- **Shipping**: CI/CD, release pipelines, Git, Linux
-
-Before this, I taught C and C++ to first-year engineering students at Bannari Amman Institute of Technology, where I also earned my B.E. in Computer Science.
+TypeScript, JavaScript, C and C++. React, React Native, Tauri and Node.js. AI agents, tool calling and MCP. Git and Linux.
