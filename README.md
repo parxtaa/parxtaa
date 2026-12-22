@@ -14,12 +14,12 @@ I'm a software engineer in Chennai. This is where I keep my own projects.
   <img width="100%" src="assets/gotham-sidekick-light.svg" alt="Two caped figures on a rooftop. The smaller one, in yellow, says: Found the bug. Run the fix? The other answers: Do it.">
 </picture>
 
-### sidekick
+### [sidekick](https://github.com/parxtaa/sidekick)
 
-A terminal coding agent you keep a hand on. It will ask before risky actions, show tokens and cost live, and stop at the budget you set. Planned for any OpenAI-compatible model, free ones first.
+A terminal coding agent you keep a hand on. It reads, edits and runs code in your project, asks before every edit and command, and never touches files outside the project folder. Works with any OpenAI-compatible model, free ones included.
 
-**Status:** designed, repo coming<br>
-**Built with:** TypeScript, Node.js, MCP
+**Status:** the core works, 1 of 4 milestones done. Cost tracking, saved sessions and MCP tools are next<br>
+**Built with:** TypeScript, Node.js
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/gotham-streak-dark.svg">
