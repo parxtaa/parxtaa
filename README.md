@@ -33,7 +33,7 @@ A habit tracker built around one idea: don't break the chain. Android first.
 **Status:** just started<br>
 **Built with:** TypeScript, Expo, React Native
 
-## Comtributions
+## Contributions
 
 **[OpenRouter in Continue](https://github.com/continuedev/continue/pull/8738)**, released in v1.42.0<br>
 I added OpenRouter as a model provider to the open-source AI coding assistant, with models discovered live instead of from a hand-kept list, and a fuzzy-search picker to find them.
