@@ -7,7 +7,7 @@
 
 I'm a software engineer in Chennai. This is where I keep my own projects.
 
-## On the case
+## Ongoing projects ...
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/gotham-sidekick-dark.svg">
@@ -33,11 +33,11 @@ A habit tracker built around one idea: don't break the chain. Android first.
 **Status:** just started<br>
 **Built with:** TypeScript, Expo, React Native
 
-## Case closed
+## Comtributions
 
 **[OpenRouter in Continue](https://github.com/continuedev/continue/pull/8738)**, released in v1.42.0<br>
 I added OpenRouter as a model provider to the open-source AI coding assistant, with models discovered live instead of from a hand-kept list, and a fuzzy-search picker to find them.
 
-## Utility belt
+## Skills
 
 TypeScript, JavaScript, C and C++. React, React Native, Tauri and Node.js. AI agents, tool calling and MCP. Git and Linux.
