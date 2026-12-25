@@ -87,19 +87,11 @@ const { join } = require("path");
       const t = canvas(W, 28); S.blend(from, to)(t.getContext("2d"), W, 28); g.drawImage(t, 0, h - 28);
     };
 
-    // 1. Dawn: the name, and the tower of tickets
+    // 1. Dawn over the city
     {
-      const H = 148, tx = 219, ty = 48, open = [4, 9, 17, 18, 26, 31, 33];
-      let lights = "";
-      for (let i = 0; i < 35; i++) {
-        const x = tx + 5 + (i % 5) * 9, y = ty + 6 + Math.floor(i / 5) * 9, on = !open.includes(i + 1);
-        lights += `<path fill="${night}" d="M${x} ${y}h7v7h-7z"/>` + (on ? `<path class="on" style="animation-delay:${(0.4 + ((i * 17) % 35) * 0.05).toFixed(2)}s" fill="${mango}" d="M${x} ${y}h7v7h-7z"/>` : "");
-      }
-      out["1-sky.svg"] = svg(W, H, "Parthasarathy Venkidusamy M. I build AI agents and developer tools.", css.bob + ".on{animation:on 1ms backwards}@keyframes on{from{opacity:0}}",
-        layer(W, H, (g) => {
-          S.sky(g, W, H);
-          R(g, "#4b1660", tx, ty, 53, H - ty); R(g, "#4b1660", tx + 4, ty - 4, 45, 4); R(g, "#4b1660", tx + 26, ty - 16, 1, 12); R(g, "#ff4f6d", tx + 26, ty - 17, 1, 2);
-        }) + lights + at(182, 72, sprite("faller", 'class="bob"')) +
+      const H = 148;
+      out["1-sky.svg"] = svg(W, H, "Parthasarathy Venkidusamy M. I build AI agents and developer tools.", css.bob,
+        layer(W, H, (g) => S.sky(g, W, H)) + at(236, 22, sprite("faller", 'class="bob"')) +
         words("Parthasarathy", 12, 13, 2, night) + words("Venkidusamy M", 12, 41, 2, night) + words("I build AI agents", 12, 74, 1, night) + words("and developer tools", 12, 88, 1, night));
     }
     // 2. The beach: the way into the game
