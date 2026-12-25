@@ -1,1 +1,14 @@
-<a href="https://parxtaa.github.io/portfolio/"><img align="top" width="100%" src="assets/1-sky.svg" alt="Parthasarathy Venkidusamy M. I build AI agents and developer tools."></a><a href="https://parxtaa.github.io/portfolio/game.html"><img align="top" width="100%" src="assets/2-beach.svg" alt="Play my portfolio as a platform game"></a><a href="https://github.com/parxtaa/sidekick"><img align="top" width="100%" src="assets/3-sidekick.svg" alt="sidekick: a terminal coding agent that asks before every edit and command. In progress, 1 of 4 milestones done."></a><a href="https://github.com/parxtaa/streak"><img align="top" width="100%" src="assets/4-streak.svg" alt="Streak: an Android habit tracker. Everything stays on the phone, with no account. Released on GitHub."></a><a href="https://github.com/continuedev/continue/pull/8738"><img align="top" width="100%" src="assets/5-continue.svg" alt="OpenRouter in Continue: I added OpenRouter as a model provider to the open-source coding assistant. Released in v1.42.0."></a><a href="https://parxtaa.github.io/portfolio/#skills"><img align="top" width="100%" src="assets/6-reef.svg" alt="Skills: TypeScript, JavaScript, C and C++. React, React Native, Tauri and Node.js. AI agents, tool calling and MCP. Git and Linux."></a><a href="https://parxtaa.github.io/portfolio/"><img align="top" width="37.142%" src="assets/7-portfolio.svg" alt="Portfolio"></a><a href="https://www.linkedin.com/in/parthasarathyyy-m/"><img align="top" width="31.428%" src="assets/7-linkedin.svg" alt="LinkedIn"></a><a href="mailto:parthasarathyvenkidusamym@gmail.com"><img align="top" width="31.428%" src="assets/7-email.svg" alt="Email"></a>
+# Parthasarathy Venkidusamy M
+
+Software engineer in Chennai. I build AI agents and developer tools in TypeScript.
+
+[Portfolio](https://parxtaa.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/parthasarathyyy-m/) · [Email](mailto:parthasarathyvenkidusamym@gmail.com)
+
+### Projects
+
+- **[sidekick](https://github.com/parxtaa/sidekick)**: a terminal coding agent that asks before every edit and command. In progress.
+- **[Streak](https://github.com/parxtaa/streak)**: an Android habit tracker that keeps everything on the phone. [Download the APK](https://github.com/parxtaa/streak/releases/latest).
+
+### Open source
+
+- **[OpenRouter in Continue](https://github.com/continuedev/continue/pull/8738)**: added OpenRouter as a model provider to the open-source AI coding assistant. Released in v1.42.0.
