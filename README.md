@@ -1,4 +1,4 @@
-# Parthasarathy Venkidusamy M
+# Parthasarathy
 
 Software engineer in Chennai. I build AI agents and developer tools in TypeScript.
 
